@@ -1,0 +1,59 @@
+import re
+
+def check_password_strength(password):
+    # Initialize score
+    score = 0
+    remarks = ""
+
+    # Criteria checks
+    length_error = len(password) < 8
+    lowercase_error = re.search(r"[a-z]", password) is None
+    uppercase_error = re.search(r"[A-Z]", password) is None
+    digit_error = re.search(r"\d", password) is None
+    special_char_error = re.search(r"[!@#$%^&*(),.?\":{}|<>]", password) is None
+
+    # Score calculation
+    if not length_error:
+        score += 1
+    if not lowercase_error:
+        score += 1
+    if not uppercase_error:
+        score += 1
+    if not digit_error:
+        score += 1
+    if not special_char_error:
+        score += 1
+
+    # Strength classification
+    if score == 5:
+        remarks = "Very Strong 💪"
+    elif score == 4:
+        remarks = "Strong 👍"
+    elif score == 3:
+        remarks = "Moderate 😐"
+    elif score == 2:
+        remarks = "Weak ⚠️"
+    else:
+        remarks = "Very Weak ❌"
+
+    # Return dictionary result
+    return {
+        "password": password,
+        "score": score,
+        "remarks": remarks,
+        "criteria": {
+            "length >= 8": not length_error,
+            "has lowercase": not lowercase_error,
+            "has uppercase": not uppercase_error,
+            "has number": not digit_error,
+            "has special char": not special_char_error
+        }
+    }
+
+if __name__ == "__main__":
+    password = input("Enter a password to check strength: ")
+    result = check_password_strength(password)
+    print("\nPassword Strength Analysis:")
+    for k, v in result["criteria"].items():
+        print(f" - {k}: {'✅' if v else '❌'}")
+    print(f"\nOverall Strength: {result['remarks']}")
